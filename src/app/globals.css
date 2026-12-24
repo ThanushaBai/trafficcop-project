@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: #080c11;
+  --color-surface: #0e141c;
+  --color-surface-2: #131b25;
+  --color-surface-3: #1a2432;
+  --color-border: #1f2b3a;
+  --color-border-strong: #2d3c4f;
+  --color-foreground: #e8eff6;
+  --color-muted: #8d9cb0;
+  --color-faint: #5f7085;
+
+  --color-allow: #3fd698;
+  --color-throttle: #f6b73c;
+  --color-block: #f45b64;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-throttle) 30%, transparent);
+  }
+}
+
+/* Thin dark scrollbars for data panels */
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+.scroll-slim::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 999px;
+}
+.scroll-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Packet travelling down a lane until its final stop position */
+@keyframes packet-run {
+  0% {
+    left: -2%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: var(--stop);
+    opacity: 1;
+  }
+}
+.packet {
+  position: absolute;
+  transform: translateX(-100%);
+  animation: packet-run 1.15s cubic-bezier(0.3, 0.55, 0.35, 1) both;
+  will-change: left;
+}
+
+/* Gate flash when a request is rejected at that checkpoint */
+@keyframes gate-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--pulse-color);
+  }
+  100% {
+    box-shadow: 0 0 0 18px transparent;
+  }
+}
+.gate-pulse {
+  animation: gate-pulse 0.6s ease-out 1;
+}
+
+@keyframes log-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.log-in {
+  animation: log-in 0.22s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packet {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms !important;
+  }
+  .gate-pulse,
+  .log-in,
+  .animate-ping,
+  .animate-spin {
+    animation: none;
+  }
+}
