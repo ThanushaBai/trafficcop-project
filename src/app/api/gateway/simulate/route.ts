@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { getEngine, getState, processRequest } from "@/lib/gateway/engine";
 import { parseRequestBatch } from "@/lib/gateway/validate";
 
-export const runtime = "nodejs";
-
 export async function POST(request: Request) {
   let body: unknown;
   try {
