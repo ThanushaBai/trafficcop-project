@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: #f1f0ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #f7f6f2;
+  --color-surface-3: #e9e7e1;
+  --color-well: #f5f4f0;
+  --color-border: #e2e0d9;
+  --color-border-strong: #c9c6bd;
+  --color-foreground: #15171a;
+  --color-muted: #5a5f66;
+  --color-faint: #747980;
+
+  --color-primary: #1e3fa3;
+  --color-primary-hover: #17327f;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #d8561f;
+
+  --color-allow: #17794a;
+  --color-throttle: #9d620f;
+  --color-block: #c1362b;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+}
+
+/* Thin scrollbars for data panels */
+.scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+.scroll-slim::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 999px;
+}
+.scroll-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Packet travelling down a lane until its final stop position */
+@keyframes packet-run {
+  0% {
+    left: -2%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: var(--stop);
+    opacity: 1;
+  }
+}
+.packet {
+  position: absolute;
+  transform: translateX(-100%);
+  animation: packet-run 1.15s cubic-bezier(0.3, 0.55, 0.35, 1) both;
+  will-change: left;
+}
+
+/* Gate flash when a request is rejected at that checkpoint */
+@keyframes gate-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--pulse-color);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+.gate-pulse {
+  animation: gate-pulse 0.6s ease-out 1;
+}
+
+@keyframes log-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.log-in {
+  animation: log-in 0.22s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .packet {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms !important;
+  }
+  .gate-pulse,
+  .log-in,
+  .animate-ping,
+  .animate-spin {
+    animation: none;
+  }
+}
