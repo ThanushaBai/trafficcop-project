@@ -29,7 +29,10 @@ export function LogPanel({ logs }: { logs: LogEntry[] }) {
       <div
         role="log"
         aria-label="Gateway access log, newest first"
-        className="scroll-slim h-[19rem] overflow-y-auto bg-well"
+        className={cn(
+          "scroll-slim overflow-y-auto bg-well",
+          entries.length > 0 && "h-[19rem]",
+        )}
       >
         {entries.length === 0 ? (
           <p className="px-4 py-8 text-center font-mono text-[11px] text-faint">

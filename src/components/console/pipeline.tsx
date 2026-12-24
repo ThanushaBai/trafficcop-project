@@ -219,7 +219,9 @@ function Gate({
           {counter}
         </span>
         {sublabel ? (
-          <span className="whitespace-nowrap font-mono text-[9px] text-faint">{sublabel}</span>
+          <span className="hidden whitespace-nowrap font-mono text-[9px] text-faint sm:block">
+            {sublabel}
+          </span>
         ) : null}
       </div>
     </div>

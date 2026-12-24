@@ -162,7 +162,7 @@ export function PolicyPanel({
           </button>
         </div>
 
-        {!inputsValid ? (
+        {policy && !inputsValid ? (
           <p role="alert" className="text-xs text-block">
             Rate and burst must be whole numbers within the allowed ranges.
           </p>

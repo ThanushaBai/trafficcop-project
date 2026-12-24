@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   Activity,
   ArrowDown,
@@ -17,82 +14,37 @@ import {
   Server,
   ShieldCheck,
 } from "lucide-react";
-import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { DEFAULT_POLICY, renderNginxDirectives } from "@/lib/gateway/config";
 import { cn } from "@/lib/utils";
-
-import architectureDiagram from "../../../screenshots/00-architecture.png";
-import normalRequest from "../../../screenshots/01-normal-request.png";
-import ddosAttack from "../../../screenshots/02-ddos-attack.png";
-import wafBlock from "../../../screenshots/03-waf-block.png";
-import gatewayLogs from "../../../screenshots/04-gateway-logs.png";
-import awsCurlProof from "../../../screenshots/aws-curl-proof.png";
-import awsEksConsole from "../../../screenshots/aws-eks-console.png";
-import awsCloudwatchCluster from "../../../screenshots/aws-cloudwatch-cluster.png";
-import awsCloudwatchPods from "../../../screenshots/aws-cloudwatch-pods.png";
 
 export const metadata: Metadata = {
   title: "Architecture & deployment",
   description:
-    "How Trafficoop is wired: AWS ELB to an Nginx gateway enforcing a 3 req/s token bucket and a regex WAF, proxying to a hidden FastAPI backend on Kubernetes (K3s / AWS EKS), with the manifests straight from the repository.",
+    "How Trafficoop is wired: every request passes through an Nginx gateway enforcing a regex WAF and a token bucket before it is proxied to a FastAPI backend that has no public route.",
 };
-
-function readRepoFile(name: string): string {
-  try {
-    return readFileSync(join(process.cwd(), name), "utf8").trimEnd();
-  } catch {
-    return "";
-  }
-}
-
-const MANIFESTS = [
-  {
-    name: "gateway.yaml",
-    note: "ConfigMap (rate limit + WAF) · Deployment · NodePort service",
-    code: readRepoFile("gateway.yaml"),
-  },
-  {
-    name: "backend.yaml",
-    note: "FastAPI Deployment · internal ClusterIP service",
-    code: readRepoFile("backend.yaml"),
-  },
-  {
-    name: "nginx.conf",
-    note: "Standalone local gateway config — rate limit only, no WAF rule",
-    code: readRepoFile("nginx.conf"),
-  },
-  {
-    name: "api.py",
-    note: "The protected FastAPI app behind the gateway",
-    code: readRepoFile("api.py"),
-  },
-  {
-    name: "redis.yaml",
-    note: "Redis Deployment + ClusterIP service present in the repo; not wired into the gateway ConfigMap",
-    code: readRepoFile("redis.yaml"),
-  },
-];
 
 const CAPABILITIES = [
   {
     feature: "Reverse-proxy isolation",
     detail:
-      "The FastAPI backend sits behind a ClusterIP service, so it is unreachable from the public internet. The only way in is the Nginx gateway.",
+      "The FastAPI backend sits behind an internal ClusterIP service, so it is unreachable from the public internet. The only way in is the Nginx gateway.",
   },
   {
     feature: "DDoS mitigation",
     detail:
-      "limit_req_zone keyed on $binary_remote_addr runs a leaky bucket at 3 r/s with burst=5 nodelay. Back-to-back floods get HTTP 429.",
+      "A limit_req zone keyed on the client address runs a leaky bucket at the configured rate with burst slots. Back-to-back floods get HTTP 429.",
   },
   {
     feature: "Web application firewall",
     detail:
-      "A regex on $args blocks quotes, SQL comments, and encoded comment markers with HTTP 403 in the rewrite phase — before the proxy pass.",
+      "A regex on the query string blocks quotes, SQL comments, and encoded comment markers with HTTP 403 in the rewrite phase — before the proxy pass.",
   },
   {
     feature: "Production containerization",
     detail:
-      "The backend is built from python:3.11-slim and served by uvicorn on :8000; the gateway runs the stock nginx:alpine image with a mounted ConfigMap.",
+      "The backend runs on uvicorn behind the stock nginx:alpine image, which loads its policy from a mounted ConfigMap.",
   },
   {
     feature: "Cloud monitoring",
@@ -106,63 +58,18 @@ const CAPABILITIES = [
   },
 ];
 
-const POC_SHOTS: Array<{ image: StaticImageData; title: string; caption: string }> = [
-  {
-    image: normalRequest,
-    title: "Normal traffic · 200 OK",
-    caption:
-      "A clean request passes the WAF and the rate limit, then the gateway proxies it to FastAPI.",
-  },
-  {
-    image: ddosAttack,
-    title: "DDoS drill · 429",
-    caption:
-      "20 rapid requests hit the token bucket. Six are admitted, the remaining 14 are rejected with 429 Too Many Requests.",
-  },
-  {
-    image: wafBlock,
-    title: "SQL injection · 403",
-    caption:
-      "A malicious payload (?id=1' OR '1'='1) is caught by the WAF regex and blocked with 403 before reaching the backend.",
-  },
-  {
-    image: gatewayLogs,
-    title: "Gateway logs",
-    caption:
-      "Nginx access logs record the client IP, status, and the reason for each block.",
-  },
-];
-
-const CLOUD_SHOTS: Array<{ image: StaticImageData; title: string; caption: string }> = [
-  {
-    image: awsCurlProof,
-    title: "Public end-to-end proof",
-    caption: "Curling the gateway through the AWS ELB endpoint from outside the cluster.",
-  },
-  {
-    image: awsEksConsole,
-    title: "AWS EKS console",
-    caption: "Managed Kubernetes cluster running two t3.small worker nodes.",
-  },
-  {
-    image: awsCloudwatchCluster,
-    title: "CloudWatch · cluster",
-    caption: "Container Insights cluster overview with CPU and memory utilisation.",
-  },
-  {
-    image: awsCloudwatchPods,
-    title: "CloudWatch · pods",
-    caption: "Per-pod CPU and memory metrics captured during the DDoS drill.",
-  },
-];
-
 type Hop = {
   icon: typeof Globe;
   title: string;
   meta: string;
   detail?: string;
   tone?: "neutral" | "allow" | "throttle" | "block";
-  gates?: Array<{ icon: typeof ShieldCheck; label: string; rule: string; tone: "block" | "throttle" | "allow" }>;
+  gates?: Array<{
+    icon: typeof ShieldCheck;
+    label: string;
+    rule: string;
+    tone: "block" | "throttle" | "allow";
+  }>;
 };
 
 const HOPS: Hop[] = [
@@ -227,7 +134,30 @@ const GATE_TONE: Record<"block" | "throttle" | "allow", string> = {
   allow: "border-allow/25 bg-allow/5 text-allow",
 };
 
+const PLACEMENTS = [
+  {
+    icon: Container,
+    title: "Kubernetes",
+    detail:
+      "Two workloads: the Nginx gateway exposed by a NodePort service, and the FastAPI backend on a ClusterIP service. Runs on K3s locally and on AWS EKS with two t3.small worker nodes.",
+  },
+  {
+    icon: Boxes,
+    title: "Build & registry",
+    detail:
+      "The backend is built from python:3.11-slim, served by uvicorn on :8000, and pushed to AWS ECR as trafficcop-backend:v1. The gateway uses the upstream nginx:alpine image.",
+  },
+  {
+    icon: Activity,
+    title: "Monitoring",
+    detail:
+      "AWS CloudWatch Container Insights watches the cluster and each pod. During a drill, CPU and memory climb on the gateway while the backend stays protected.",
+  },
+];
+
 export default function ArchitecturePage() {
+  const config = renderNginxDirectives(DEFAULT_POLICY);
+
   return (
     <>
       <SiteHeader active="architecture" />
@@ -243,12 +173,12 @@ export default function ArchitecturePage() {
           <p className="max-w-2xl text-base leading-relaxed text-muted text-pretty sm:text-lg">
             Trafficoop keeps the backend off the public internet and forces every
             request through an Nginx gateway that enforces a token bucket and a
-            regex-based WAF. Here is the deployed topology, the manifests that
-            build it, and the proof from the original drills.
+            regex-based WAF. Here is the deployed topology, the order every request
+            is evaluated in, and what the gateway enforces.
           </p>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <Link
-              href="/"
+              href="/console"
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Open the live console
@@ -310,7 +240,7 @@ export default function ArchitecturePage() {
                                   <span className="font-medium uppercase tracking-wider">
                                     {gate.label}
                                   </span>
-                                  <span className="text-foreground/80 break-all">{gate.rule}</span>
+                                  <span className="break-all text-foreground/80">{gate.rule}</span>
                                 </li>
                               );
                             })}
@@ -337,8 +267,8 @@ export default function ArchitecturePage() {
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted text-pretty">
                 AWS CloudWatch Container Insights watches the EKS cluster and each
-                pod. During the drill it showed CPU and memory climbing on the
-                gateway while the backend stayed protected.
+                pod. During a drill it showed CPU and memory climbing on the gateway
+                while the backend stayed protected.
               </p>
             </div>
             <div className="rounded-lg border border-border bg-surface p-4">
@@ -347,8 +277,9 @@ export default function ArchitecturePage() {
                 <h2 className="text-sm font-medium">Registry</h2>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted text-pretty">
-                AWS ECR holds the private <span className="font-mono">trafficcop-backend:v1</span> image
-                that the EKS deployment pulls. The gateway uses the upstream{" "}
+                AWS ECR holds the private{" "}
+                <span className="font-mono">trafficcop-backend:v1</span> image that the
+                EKS deployment pulls. The gateway uses the upstream{" "}
                 <span className="font-mono">nginx:alpine</span> image.
               </p>
             </div>
@@ -358,14 +289,54 @@ export default function ArchitecturePage() {
                 <h2 className="text-sm font-medium">Order of evaluation</h2>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted text-pretty">
-                Nginx runs the WAF rewrite rule before <span className="font-mono">limit_req</span>{" "}
-                in the preaccess phase, so a malicious SQLi request is always
-                answered with 403 — even during a flood. The control-plane console
-                mirrors that order.
+                Nginx runs the WAF rewrite rule before{" "}
+                <span className="font-mono">limit_req</span> in the preaccess phase, so
+                a malicious SQLi request is always answered with 403 — even during a
+                flood. The console mirrors that order.
               </p>
             </div>
           </aside>
         </div>
+
+        <section aria-labelledby="policy" className="mt-12">
+          <div className="grid gap-5 lg:grid-cols-12 lg:gap-8">
+            <div className="min-w-0 lg:col-span-5">
+              <h2 id="policy" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+                The policy the gateway loads
+              </h2>
+              <p className="mt-3 text-2xl font-bold tracking-[-0.03em] text-balance">
+                One location block decides every request.
+              </p>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-muted text-pretty">
+                The WAF rule runs before the rate limiter, and the proxy pass only
+                happens if both let the request through. The console boots with this
+                exact default and re-renders the config as you change it.
+              </p>
+              <Link
+                href="/console"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              >
+                Tune the policy in the console
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="min-w-0 lg:col-span-7">
+              <div className="overflow-hidden rounded-lg border border-border bg-surface">
+                <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                    default policy
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-allow">
+                    WAF on
+                  </span>
+                </div>
+                <pre className="scroll-slim overflow-x-auto bg-well px-4 py-3.5 font-mono text-[11px] leading-relaxed text-muted">
+                  {config}
+                </pre>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section aria-labelledby="capabilities" className="mt-12">
           <h2 id="capabilities" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
@@ -386,113 +357,29 @@ export default function ArchitecturePage() {
           </dl>
         </section>
 
-        <section aria-labelledby="manifests" className="mt-12">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 id="manifests" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-              Manifests in this repository
-            </h2>
-            <p className="text-xs text-faint">
-              Read directly from the files that ship with the project.
-            </p>
-          </div>
-          <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {MANIFESTS.map((file) => (
-              <article
-                key={file.name}
-                className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface"
-              >
-                <header className="border-b border-border px-4 py-3">
-                  <h3 className="font-mono text-xs font-medium text-foreground">{file.name}</h3>
-                  <p className="mt-0.5 text-xs text-muted text-pretty">{file.note}</p>
-                </header>
-                <pre className="scroll-slim max-h-96 overflow-auto bg-well px-4 py-3 font-mono text-[11px] leading-relaxed text-muted">
-                  {file.code || "File not available."}
-                </pre>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="proof" className="mt-12">
-          <h2 id="proof" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-            Proof of concept — DDoS &amp; WAF drills
+        <section aria-labelledby="placements" className="mt-12">
+          <h2 id="placements" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+            Deployment at a glance
           </h2>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted text-pretty">
-            The original k3s run behind these captures is what the live console
-            reproduces. Each capture shows the request, the decision, and the gate.
-          </p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            {POC_SHOTS.map((shot) => (
-              <figure
-                key={shot.title}
-                className="overflow-hidden rounded-lg border border-border bg-surface"
-              >
-                <Image
-                  src={shot.image}
-                  alt={shot.caption}
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className="h-auto w-full border-b border-border"
-                />
-                <figcaption className="px-4 py-3">
-                  <h3 className="text-sm font-medium">{shot.title}</h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted text-pretty">
-                    {shot.caption}
+          <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            {PLACEMENTS.map((placement) => {
+              const Icon = placement.icon;
+              return (
+                <article
+                  key={placement.title}
+                  className="rounded-lg border border-border bg-surface p-4"
+                >
+                  <div className="flex items-center gap-2">
+                    <Icon size={14} className="text-muted" aria-hidden="true" />
+                    <h3 className="text-sm font-medium">{placement.title}</h3>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-muted text-pretty">
+                    {placement.detail}
                   </p>
-                </figcaption>
-              </figure>
-            ))}
+                </article>
+              );
+            })}
           </div>
-        </section>
-
-        <section aria-labelledby="cloud" className="mt-12">
-          <h2 id="cloud" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-            AWS deployment — EKS · ECR · ELB · CloudWatch
-          </h2>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted text-pretty">
-            The same manifests were deployed to a managed AWS EKS cluster with two
-            t3.small worker nodes. The infrastructure was torn down with{" "}
-            <span className="font-mono">eksctl delete cluster</span> after testing to keep cloud
-            costs at zero.
-          </p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            {CLOUD_SHOTS.map((shot) => (
-              <figure
-                key={shot.title}
-                className="overflow-hidden rounded-lg border border-border bg-surface"
-              >
-                <Image
-                  src={shot.image}
-                  alt={shot.caption}
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className="h-auto w-full border-b border-border"
-                />
-                <figcaption className="px-4 py-3">
-                  <h3 className="text-sm font-medium">{shot.title}</h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted text-pretty">
-                    {shot.caption}
-                  </p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="diagram" className="mt-12">
-          <h2 id="diagram" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-            Original architecture diagram
-          </h2>
-          <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-surface">
-            <Image
-              src={architectureDiagram}
-              alt="Architecture diagram: attacker and normal user send traffic to an AWS Elastic Load Balancer, which routes into an EKS cluster running the Nginx API gateway. The gateway checks rate in a token bucket, inspects payloads with a WAF SQLi blocker, and forwards safe traffic to the FastAPI backend and its database. Amazon CloudWatch receives metrics and logs."
-              sizes="(min-width: 1024px) 1024px, 100vw"
-              className="h-auto w-full"
-            />
-            <figcaption className="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted">
-              From the project README — attacker and normal traffic share the ELB
-              entrypoint; only the gateway decides which requests reach FastAPI.
-            </figcaption>
-          </figure>
         </section>
       </main>
       <SiteFooter />

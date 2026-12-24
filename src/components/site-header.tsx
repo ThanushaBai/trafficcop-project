@@ -5,11 +5,15 @@ import { cn } from "@/lib/utils";
 export const REPO_URL = "https://github.com/ThanushaBai/trafficcop-project";
 
 const NAV = [
-  { href: "/", label: "Console", key: "console" },
+  { href: "/console", label: "Console", key: "console" },
   { href: "/architecture", label: "Architecture", key: "architecture" },
 ] as const;
 
-export function SiteHeader({ active }: { active: "console" | "architecture" }) {
+export function SiteHeader({
+  active,
+}: {
+  active: "home" | "console" | "architecture";
+}) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">

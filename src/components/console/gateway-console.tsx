@@ -276,9 +276,10 @@ export function GatewayConsole() {
             onApply={handleApplyPolicy}
           />
           <ZonePanel state={state} busy={busyKey === "reset"} onReset={handleReset} />
-          <LogPanel logs={state?.logs ?? []} />
         </div>
       </div>
+
+      <LogPanel logs={state?.logs ?? []} />
     </div>
   );
 }
