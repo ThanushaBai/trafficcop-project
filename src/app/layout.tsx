@@ -1,30 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "TrafficCop — API Gateway Control Plane",
-    template: "%s — TrafficCop",
+    default: "Trafficoop — API Gateway Control Plane",
+    template: "%s — Trafficoop",
   },
   description:
-    "Live control plane for TrafficCop: fire normal traffic, DDoS floods, and SQL injection payloads at a real Nginx-style rate limiter and WAF policy engine, inspect every gate decision, and watch gateway logs stream in real time.",
+    "Live control plane for Trafficoop: fire normal traffic, DDoS floods, and SQL injection payloads at a real Nginx-style rate limiter and WAF policy engine, inspect every gate decision, and watch gateway logs stream in real time.",
   keywords: [
-    "TrafficCop",
+    "Trafficoop",
     "API gateway",
     "DDoS mitigation",
     "rate limiting",
@@ -37,8 +35,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080c11",
-  colorScheme: "dark",
+  themeColor: "#f1f0ec",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
@@ -49,7 +47,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plexSans.variable} ${plexMono.variable} bg-background`}
+      className={`${interTight.variable} ${jetbrainsMono.variable} scroll-smooth bg-background`}
     >
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">
         {children}

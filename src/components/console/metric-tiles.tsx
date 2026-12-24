@@ -25,7 +25,7 @@ function Tile({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface px-4 py-3.5">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface px-4 py-3.5">
       <div className="flex items-center gap-1.5">
         {dotClass ? (
           <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", dotClass)} />
@@ -131,7 +131,7 @@ export function ThroughputStrip({ state }: { state?: GatewayState }) {
   return (
     <section
       aria-label="Throughput over the last 60 seconds"
-      className="rounded-xl border border-border bg-surface px-4 py-3.5 sm:px-5"
+      className="rounded-lg border border-border bg-surface px-4 py-3.5 sm:px-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">

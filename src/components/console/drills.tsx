@@ -64,7 +64,7 @@ export function Drills({
   const anyBusy = busyKey !== null;
 
   return (
-    <section className="rounded-xl border border-border bg-surface">
+    <section className="rounded-lg border border-border bg-surface">
       <header className="border-b border-border px-4 py-3.5 sm:px-5">
         <h2 className="text-sm font-semibold tracking-tight">Attack drills</h2>
         <p className="mt-0.5 text-xs text-muted">
@@ -101,7 +101,7 @@ export function Drills({
                 onClick={() => onRun(drill.kind)}
                 disabled={anyBusy}
                 className={cn(
-                  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-border-strong bg-surface-2 px-3 text-xs font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-throttle/40 disabled:cursor-not-allowed disabled:opacity-50 sm:self-center",
+                  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-border-strong bg-surface-2 px-3 text-xs font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 sm:self-center",
                   !anyBusy && drill.buttonHover,
                 )}
               >

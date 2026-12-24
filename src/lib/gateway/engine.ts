@@ -336,7 +336,7 @@ function snapshotBucket(engine: Engine, ip: string): { used: number; capacity: n
 }
 
 function buildLog(engine: Engine, result: RequestResult, extra: string): string {
-  return `${result.ip} - - [${formatNginxTime(result.ts)}] "${result.method} ${result.target} HTTP/1.1" ${result.status} ${result.bytes} "-" "trafficcop-console/1.0" "${extra}"`;
+  return `${result.ip} - - [${formatNginxTime(result.ts)}] "${result.method} ${result.target} HTTP/1.1" ${result.status} ${result.bytes} "-" "trafficoop-console/1.0" "${extra}"`;
 }
 
 function commit(engine: Engine, result: RequestResult, ts: number): void {

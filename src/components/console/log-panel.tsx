@@ -9,7 +9,7 @@ export function LogPanel({ logs }: { logs: LogEntry[] }) {
   const entries = logs.slice(0, VISIBLE_ENTRIES);
 
   return (
-    <section className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
+    <section className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
       <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5 sm:px-5">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold tracking-tight">Gateway log</h2>
@@ -29,7 +29,7 @@ export function LogPanel({ logs }: { logs: LogEntry[] }) {
       <div
         role="log"
         aria-label="Gateway access log, newest first"
-        className="scroll-slim h-[19rem] overflow-y-auto bg-[#070b10]"
+        className="scroll-slim h-[19rem] overflow-y-auto bg-well"
       >
         {entries.length === 0 ? (
           <p className="px-4 py-8 text-center font-mono text-[11px] text-faint">
@@ -42,7 +42,7 @@ export function LogPanel({ logs }: { logs: LogEntry[] }) {
                 return (
                   <li
                     key={entry.id}
-                    className="log-in border-b border-border/40 px-3.5 py-1.5 font-mono text-[11px] leading-relaxed break-all text-throttle/90"
+                    className="log-in border-b border-border/60 px-3.5 py-1.5 font-mono text-[11px] leading-relaxed break-all text-throttle"
                   >
                     <span className="text-faint">{entry.time} </span># {entry.reason}
                   </li>
@@ -53,11 +53,11 @@ export function LogPanel({ logs }: { logs: LogEntry[] }) {
                 <li
                   key={entry.id}
                   title={entry.log}
-                  className="log-in border-b border-border/40 px-3.5 py-1.5 font-mono text-[11px] leading-relaxed break-all"
+                  className="log-in border-b border-border/60 px-3.5 py-1.5 font-mono text-[11px] leading-relaxed break-all"
                 >
                   <span className="text-faint">{entry.time} </span>
                   <span className="text-muted">{entry.ip} </span>
-                  <span className="text-foreground/85">&quot;{entry.requestLine}&quot; </span>
+                  <span className="text-foreground">&quot;{entry.requestLine}&quot; </span>
                   <span className={cn("font-medium tabular-nums", TONE_TEXT[tone])}>
                     {entry.status}
                   </span>{" "}

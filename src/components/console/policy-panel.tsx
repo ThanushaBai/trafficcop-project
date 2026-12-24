@@ -11,7 +11,7 @@ import type { Policy } from "@/lib/gateway/types";
 import { cn } from "@/lib/utils";
 
 const INPUT_CLASS =
-  "h-9 w-full rounded-md border border-border-strong bg-background px-2.5 font-mono text-[13px] text-foreground focus:border-throttle/60 focus:outline-none focus:ring-2 focus:ring-throttle/20";
+  "h-9 w-full rounded-md border border-border-strong bg-surface-2 px-2.5 font-mono text-[13px] text-foreground focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20";
 
 export function PolicyPanel({
   policy,
@@ -72,7 +72,7 @@ export function PolicyPanel({
   const config = renderNginxDirectives(preview);
 
   return (
-    <section className="rounded-xl border border-border bg-surface">
+    <section className="rounded-lg border border-border bg-surface">
       <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5 sm:px-5">
         <div>
           <h2 className="text-sm font-semibold tracking-tight">Policy</h2>
@@ -131,7 +131,7 @@ export function PolicyPanel({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-md border border-border/70 bg-background/50 px-3 py-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2 px-3 py-2.5">
           <div>
             <label htmlFor="policy-waf" className="text-sm font-medium">
               WAF rule
@@ -148,7 +148,7 @@ export function PolicyPanel({
             aria-label="WAF rule enabled"
             onClick={() => updateDraft({ waf: !waf })}
             className={cn(
-              "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-throttle/40",
+              "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
               waf ? "border-block/50 bg-block/25" : "border-border-strong bg-surface-3",
             )}
           >
@@ -176,7 +176,7 @@ export function PolicyPanel({
               if (!inputsValid) return;
               onApply({ ratePerSecond: rateNum, burst: burstNum, wafEnabled: waf });
             }}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-throttle px-3.5 text-sm font-medium text-[#1b1305] transition-colors hover:bg-throttle/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-throttle/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? (
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function PolicyPanel({
           </span>
         </div>
 
-        <div className="overflow-hidden rounded-md border border-border bg-[#070b10]">
+        <div className="overflow-hidden rounded-md border border-border bg-well">
           <div className="flex items-center justify-between border-b border-border px-2.5 py-1.5">
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
               gateway.yaml → nginx.conf

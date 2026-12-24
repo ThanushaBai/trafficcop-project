@@ -25,15 +25,15 @@ const PACKET_STOP: Record<Decision, string> = {
 };
 
 const PACKET_TONE: Record<Decision, string> = {
-  allowed: "border-allow/60 bg-allow/15 text-allow",
-  rate_limited: "border-throttle/60 bg-throttle/15 text-throttle",
-  waf_blocked: "border-block/60 bg-block/15 text-block",
+  allowed: "border-allow/50 bg-allow/15 text-allow",
+  rate_limited: "border-throttle/50 bg-throttle/15 text-throttle",
+  waf_blocked: "border-block/50 bg-block/15 text-block",
 };
 
 const PULSE_COLORS = {
-  block: "color-mix(in srgb, #f45b64 60%, transparent)",
-  throttle: "color-mix(in srgb, #f6b73c 60%, transparent)",
-  allow: "color-mix(in srgb, #3fd698 60%, transparent)",
+  block: "color-mix(in srgb, var(--color-block) 40%, transparent)",
+  throttle: "color-mix(in srgb, var(--color-throttle) 40%, transparent)",
+  allow: "color-mix(in srgb, var(--color-allow) 40%, transparent)",
 } as const;
 
 function pulseStyle(pulseId: number, color: keyof typeof PULSE_COLORS): CSSProperties | undefined {
@@ -57,14 +57,14 @@ export function PipelineBoard({
     <div
       role="img"
       aria-label={`Request pipeline: client to WAF gate (${metrics?.wafBlocked ?? 0} blocked) to rate limiter gate (${metrics?.rateLimited ?? 0} limited) to FastAPI backend (${metrics?.backendHits ?? 0} served)`}
-      className="relative h-[15.5rem] overflow-hidden rounded-lg border border-border bg-[#070b10]"
+      className="relative h-[15.5rem] overflow-hidden rounded-lg border border-border bg-well"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(148,163,184,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.045) 1px, transparent 1px)",
+            "linear-gradient(to right, rgba(21,23,26,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(21,23,26,0.05) 1px, transparent 1px)",
           backgroundSize: "30px 30px",
         }}
       />
@@ -73,13 +73,13 @@ export function PipelineBoard({
       <BackendNode pulseId={pulse.backend} hits={metrics?.backendHits ?? 0} />
 
       <div className="absolute inset-x-[4.25rem] top-1/2 h-[104px] -translate-y-1/2 sm:inset-x-[7.75rem]">
-        <div aria-hidden="true" className="absolute inset-0 rounded-md border border-border/60 bg-surface/30" />
+        <div aria-hidden="true" className="absolute inset-0 rounded-md border border-border bg-surface/60" />
         <div
           aria-hidden="true"
           className="absolute inset-0"
           style={{
             backgroundImage:
-              "repeating-linear-gradient(to bottom, transparent 0 25px, rgba(148,163,184,0.06) 25px 26px)",
+              "repeating-linear-gradient(to bottom, transparent 0 25px, rgba(21,23,26,0.04) 25px 26px)",
           }}
         />
 
@@ -196,7 +196,7 @@ function Gate({
       <div
         key={`${label}-${pulseId}`}
         className={cn(
-          "flex items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2 py-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.45)]",
+          "flex items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2 py-1.5 shadow-[0_1px_3px_rgba(21,23,26,0.08)]",
           pulseId > 0 && "gate-pulse",
         )}
         style={pulseStyle(pulseId, pulseColor)}
@@ -215,7 +215,7 @@ function Gate({
       </div>
       <div aria-hidden="true" className={cn("h-[104px] w-px border-l border-dashed", lineClass)} />
       <div className="flex flex-col items-center gap-0.5">
-        <span className="whitespace-nowrap rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">
+        <span className="whitespace-nowrap rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">
           {counter}
         </span>
         {sublabel ? (

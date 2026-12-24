@@ -34,7 +34,7 @@ import awsCloudwatchPods from "../../../screenshots/aws-cloudwatch-pods.png";
 export const metadata: Metadata = {
   title: "Architecture & deployment",
   description:
-    "How TrafficCop is wired: AWS ELB to an Nginx gateway enforcing a 3 req/s token bucket and a regex WAF, proxying to a hidden FastAPI backend on Kubernetes (K3s / AWS EKS), with the manifests straight from the repository.",
+    "How Trafficoop is wired: AWS ELB to an Nginx gateway enforcing a 3 req/s token bucket and a regex WAF, proxying to a hidden FastAPI backend on Kubernetes (K3s / AWS EKS), with the manifests straight from the repository.",
 };
 
 function readRepoFile(name: string): string {
@@ -232,23 +232,39 @@ export default function ArchitecturePage() {
     <>
       <SiteHeader active="architecture" />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
-        <div className="flex flex-col gap-1.5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
+        <div className="flex flex-col gap-5 pb-3 pt-2 sm:pt-6">
+          <p className="flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
+            <span aria-hidden="true" className="inline-block size-[7px] bg-accent" />
             Architecture &amp; deployment
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-[28px]">
-            How TrafficCop is put together
+          <h1 className="max-w-3xl text-4xl font-bold leading-[1.04] tracking-[-0.035em] text-balance sm:text-5xl">
+            How Trafficoop is put together.
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted text-pretty">
-            TrafficCop keeps the backend off the public internet and forces every
+          <p className="max-w-2xl text-base leading-relaxed text-muted text-pretty sm:text-lg">
+            Trafficoop keeps the backend off the public internet and forces every
             request through an Nginx gateway that enforces a token bucket and a
-            regex-based WAF. Here is the deployed topology, the manifests that build
-            it, and the proof from the original drills.
+            regex-based WAF. Here is the deployed topology, the manifests that
+            build it, and the proof from the original drills.
           </p>
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <Link
+              href="/"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Open the live console
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link
+              href="#topology"
+              className="inline-flex h-10 items-center justify-center rounded-md border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              See how the chain works
+            </Link>
+          </div>
         </div>
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-12">
-          <section aria-labelledby="topology" className="lg:col-span-8">
+        <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <section aria-labelledby="topology" className="min-w-0 lg:col-span-8">
             <h2 id="topology" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
               Request path
             </h2>
@@ -257,7 +273,7 @@ export default function ArchitecturePage() {
                 const Icon = hop.icon;
                 return (
                   <li key={hop.title}>
-                    <div className="flex items-start gap-3.5 rounded-xl border border-border bg-surface p-4">
+                    <div className="flex items-start gap-3.5 rounded-lg border border-border bg-surface p-4">
                       <span
                         className={cn(
                           "flex h-9 w-9 shrink-0 items-center justify-center rounded-md border",
@@ -313,8 +329,8 @@ export default function ArchitecturePage() {
             </ol>
           </section>
 
-          <aside className="flex flex-col gap-4 lg:col-span-4">
-            <div className="rounded-xl border border-border bg-surface p-4">
+          <aside className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+            <div className="rounded-lg border border-border bg-surface p-4">
               <div className="flex items-center gap-2">
                 <Activity size={14} className="text-allow" aria-hidden="true" />
                 <h2 className="text-sm font-medium">Observability</h2>
@@ -325,7 +341,7 @@ export default function ArchitecturePage() {
                 gateway while the backend stayed protected.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="rounded-lg border border-border bg-surface p-4">
               <div className="flex items-center gap-2">
                 <Boxes size={14} className="text-throttle" aria-hidden="true" />
                 <h2 className="text-sm font-medium">Registry</h2>
@@ -336,7 +352,7 @@ export default function ArchitecturePage() {
                 <span className="font-mono">nginx:alpine</span> image.
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="rounded-lg border border-border bg-surface p-4">
               <div className="flex items-center gap-2">
                 <Container size={14} className="text-muted" aria-hidden="true" />
                 <h2 className="text-sm font-medium">Order of evaluation</h2>
@@ -348,13 +364,6 @@ export default function ArchitecturePage() {
                 mirrors that order.
               </p>
             </div>
-            <Link
-              href="/"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-throttle px-4 text-sm font-medium text-[#1b1305] transition-colors hover:bg-throttle/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-throttle/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              Open the live console
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
           </aside>
         </div>
 
@@ -362,7 +371,7 @@ export default function ArchitecturePage() {
           <h2 id="capabilities" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
             What the gateway enforces
           </h2>
-          <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-surface">
+          <dl className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
             {CAPABILITIES.map((capability) => (
               <div
                 key={capability.feature}
@@ -386,17 +395,17 @@ export default function ArchitecturePage() {
               Read directly from the files that ship with the project.
             </p>
           </div>
-          <div className="mt-3 grid gap-4 lg:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-2">
             {MANIFESTS.map((file) => (
               <article
                 key={file.name}
-                className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface"
+                className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface"
               >
                 <header className="border-b border-border px-4 py-3">
                   <h3 className="font-mono text-xs font-medium text-foreground">{file.name}</h3>
                   <p className="mt-0.5 text-xs text-muted text-pretty">{file.note}</p>
                 </header>
-                <pre className="scroll-slim max-h-96 overflow-auto bg-[#070b10] px-4 py-3 font-mono text-[11px] leading-relaxed text-muted">
+                <pre className="scroll-slim max-h-96 overflow-auto bg-well px-4 py-3 font-mono text-[11px] leading-relaxed text-muted">
                   {file.code || "File not available."}
                 </pre>
               </article>
@@ -416,7 +425,7 @@ export default function ArchitecturePage() {
             {POC_SHOTS.map((shot) => (
               <figure
                 key={shot.title}
-                className="overflow-hidden rounded-xl border border-border bg-surface"
+                className="overflow-hidden rounded-lg border border-border bg-surface"
               >
                 <Image
                   src={shot.image}
@@ -449,7 +458,7 @@ export default function ArchitecturePage() {
             {CLOUD_SHOTS.map((shot) => (
               <figure
                 key={shot.title}
-                className="overflow-hidden rounded-xl border border-border bg-surface"
+                className="overflow-hidden rounded-lg border border-border bg-surface"
               >
                 <Image
                   src={shot.image}
@@ -472,7 +481,7 @@ export default function ArchitecturePage() {
           <h2 id="diagram" className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
             Original architecture diagram
           </h2>
-          <figure className="mt-3 overflow-hidden rounded-xl border border-border bg-surface">
+          <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-surface">
             <Image
               src={architectureDiagram}
               alt="Architecture diagram: attacker and normal user send traffic to an AWS Elastic Load Balancer, which routes into an EKS cluster running the Nginx API gateway. The gateway checks rate in a token bucket, inspects payloads with a WAF SQLi blocker, and forwards safe traffic to the FastAPI backend and its database. Amazon CloudWatch receives metrics and logs."

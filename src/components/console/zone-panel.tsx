@@ -17,7 +17,7 @@ export function ZonePanel({
   const capacity = state ? state.policy.burst + 1 : 0;
 
   return (
-    <section className="rounded-xl border border-border bg-surface">
+    <section className="rounded-lg border border-border bg-surface">
       <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5 sm:px-5">
         <div>
           <h2 className="text-sm font-semibold tracking-tight">Rate-limit zone</h2>
@@ -29,7 +29,7 @@ export function ZonePanel({
           type="button"
           onClick={onReset}
           disabled={busy}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border-strong bg-surface-2 px-2.5 text-xs text-muted transition-colors hover:border-block/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-throttle/40 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border-strong bg-surface-2 px-2.5 text-xs text-muted transition-colors hover:border-block/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? (
             <Loader2 size={12} className="animate-spin" aria-hidden="true" />
@@ -52,7 +52,7 @@ export function ZonePanel({
               return (
                 <li
                   key={bucket.ip}
-                  className="rounded-md border border-border/70 bg-background/40 px-2.5 py-2"
+                  className="rounded-md border border-border bg-surface-2 px-2.5 py-2"
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                     <span className="text-foreground">{bucket.ip}</span>

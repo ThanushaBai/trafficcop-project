@@ -190,7 +190,7 @@ export function GatewayConsole() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <section className="overflow-hidden rounded-xl border border-border bg-surface">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface">
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold tracking-tight">Live request pipeline</h2>
@@ -260,8 +260,8 @@ export function GatewayConsole() {
       <MetricTiles state={state} />
       <ThroughputStrip state={state} />
 
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
-        <div className="space-y-4 sm:space-y-5 lg:col-span-7">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-7">
           <RequestComposer
             busy={busyKey === "manual"}
             lastResult={lastResult}
@@ -269,7 +269,7 @@ export function GatewayConsole() {
           />
           <Drills policy={policy} busyKey={busyKey} onRun={handleDrill} />
         </div>
-        <div className="space-y-4 sm:space-y-5 lg:col-span-5">
+        <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-5">
           <PolicyPanel
             policy={state?.policy}
             busy={busyKey === "policy"}

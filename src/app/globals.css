@@ -1,27 +1,33 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-background: #080c11;
-  --color-surface: #0e141c;
-  --color-surface-2: #131b25;
-  --color-surface-3: #1a2432;
-  --color-border: #1f2b3a;
-  --color-border-strong: #2d3c4f;
-  --color-foreground: #e8eff6;
-  --color-muted: #8d9cb0;
-  --color-faint: #5f7085;
+  --color-background: #f1f0ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #f7f6f2;
+  --color-surface-3: #e9e7e1;
+  --color-well: #f5f4f0;
+  --color-border: #e2e0d9;
+  --color-border-strong: #c9c6bd;
+  --color-foreground: #15171a;
+  --color-muted: #5a5f66;
+  --color-faint: #747980;
 
-  --color-allow: #3fd698;
-  --color-throttle: #f6b73c;
-  --color-block: #f45b64;
+  --color-primary: #1e3fa3;
+  --color-primary-hover: #17327f;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #d8561f;
+
+  --color-allow: #17794a;
+  --color-throttle: #9d620f;
+  --color-block: #c1362b;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
@@ -31,11 +37,11 @@
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--color-throttle) 30%, transparent);
+    background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
   }
 }
 
-/* Thin dark scrollbars for data panels */
+/* Thin scrollbars for data panels */
 .scroll-slim {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
@@ -82,7 +88,7 @@
     box-shadow: 0 0 0 0 var(--pulse-color);
   }
   100% {
-    box-shadow: 0 0 0 18px transparent;
+    box-shadow: 0 0 0 14px transparent;
   }
 }
 .gate-pulse {
@@ -104,6 +110,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .packet {
     animation-duration: 0.01ms;
     animation-delay: 0ms !important;
