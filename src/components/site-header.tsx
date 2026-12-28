@@ -1,8 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export const REPO_URL = "https://github.com/ThanushaBai/trafficcop-project";
 
 const NAV = [
   { href: "/console", label: "Console", key: "console" },
@@ -44,16 +41,6 @@ export function SiteHeader({
               {item.label}
             </Link>
           ))}
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-0.5 inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-2.5 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:ml-1 sm:h-9 sm:px-3.5 sm:text-sm"
-          >
-            GitHub
-            <ArrowUpRight size={14} aria-hidden="true" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
         </nav>
       </div>
     </header>
